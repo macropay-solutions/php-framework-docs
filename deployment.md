@@ -309,7 +309,9 @@ When deploying your application to production, you should make sure that you run
 php run commands:cache
 ```
 
-This avoids runtime reflection and instantiation on all commands, improving the performance.
+This avoids runtime reflection and instantiation on all commands, improving the performance. Only the command that runs is registered and resolved.
+
+Run `commands:cache` again when the commands change, for example after installing or removing a package with commands, then run [`merge-cached-files:cache`](#merging-cached-files) again if you use it.
 
 <a name="caching-macros"></a>
 ### Caching Macros

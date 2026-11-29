@@ -302,6 +302,8 @@ protected $commands = [
 
 > **NOTE:** Please register these commands in your `composer.json` for the autowiring cache to optimize their execution.
 
+> **NOTE:** If a provider calls `$this->commands([...])`, the call does nothing while the commands are cached, because `bootstrap/cache/commands.php` already holds them and they are resolved from it lazily. Run `php run commands:cache` again after installing or removing a package with commands.
+
 ## Manual Asset Installation
 
 Because PHP-Framework is tailored for maximum API performance, if your package requires configuration files, public assets, database migrations, or HTML view templates (such as pagination or email layouts) to be moved into the consuming application, you must document the manual copy commands directly in your `README.md` so consumers can add them to their installation steps or CI/CD build scripts.
