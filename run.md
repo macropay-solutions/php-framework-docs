@@ -563,6 +563,8 @@ When the console application boots, all the commands listed in this property (al
 
 To optimize performance, you can use the `commands:cache` command, which creates a `bootstrap/cache/commands.php` file that facilitates lazy loading of your registered commands.
 
+With the commands cache, a Run process registers and resolves only the command it runs. `php run` and `php run list` still resolve all of them to show their descriptions.
+
 <a name="programmatically-executing-commands"></a>
 ## Programmatically Executing Commands
 
@@ -672,7 +674,7 @@ Run dispatches three events when running commands: `MacropaySolutions\Kernel\Con
 ```shell
 php run commands:cache
 ```
-Will create a bootstrap/cache/commands.php that facilitates commands lazy loading.
+Will create a bootstrap/cache/commands.php that facilitates commands lazy loading and a bootstrap/cache/commands-bindings.php that holds the lazy container bindings of the built-in commands, so they are not built on each Run process. `commands:clear` deletes both.
 
 Many development commands, including generators (like `make:command` or `make:factory`), schema utilities, and diagnostics, are registered and provided directly by the `macropay-solutions/php-kernel-dev` package.
 
