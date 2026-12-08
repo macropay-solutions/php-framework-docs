@@ -92,6 +92,9 @@ PUSHER_APP_CLUSTER=mt1
 
 The `config/broadcasting.php` file's `pusher` configuration also allows you to specify additional `options` that are supported by Channels, such as the cluster.
 
+> [!WARNING]
+> JSONP authorization responses (a `callback` query parameter on `/broadcasting/auth`) are disabled by default, because another site could load them as a script and read the channel auth token. Old clients that still authorize through JSONP need `'jsonp' => true` in the `pusher` (or `reverb`) connection of `config/broadcasting.php`.
+
 Next, you will need to change your broadcast driver to `pusher` in your `.env` file:
 
 ```ini
