@@ -282,6 +282,19 @@ Instead, the framework intercepts the model and converts it into a lightweight `
 
 When the background worker picks up the job, it automatically queries the database to **rehydrate** a completely fresh instance of the model before invoking your logic. This guarantees your background workers always operate on the most up-to-date database state, preventing stale data bugs. This does not work on composite primary keys! For those cases manually dispatch the identifiers and do not use the object.
 
+> [!TIP]  
+> **Prefer passing ids:** Dispatching the primary key (or, for composite primary keys supported by the php-crufd-wizard lib suite, each key column) and loading the record inside the job is the recommended pattern. You see exactly what is queried and how (`find()`, `lockForUpdate()`, scopes, relations), a deleted record is handled where you load it (`find()` / `findOrFail()`) instead of deep in the worker's rehydration, composite primary keys work, and a scalar id cannot be mistaken for anything else:
+>
+> ```php
+> \dispatch([SettlementService::class, 'settle', ['clientId' => $client->id]]);
+>
+> // in SettlementService::settle(int $clientId)
+> $client = Client::query()->lockForUpdate()->findOrFail($clientId);
+> ```
+
+> [!NOTE]  
+> **Signed model identifiers:** Each `ModelIdentifier` in a payload carries an HMAC signature made with the application key (`APP_KEY`, previous keys from `APP_PREVIOUS_KEYS_CIPHERS_MAP_JSON` are accepted), so a client array with the same keys (for example a request body passed to a job) stays a plain array and is never rehydrated. Queuing a model without an application key throws `MissingAppKeyException`. When rotating the key, keep the old one in the previous keys until the queues (and the failed jobs you may retry) are drained.
+
 > [!WARNING]  
 > **The Primitive Property Rule (Silent Data Loss):** Because the transport layer uses `json_encode()`, passing an Object (that is not a QueueableCollection or QueueableEntity) as a public property to your `StorableCallable` (e.g., Mailable, Notification, Broadcast Event) will **not** throw an exception on dispatch. Instead, it will be silently flattened into JSON. When the worker receives it, it will be decoded as a plain PHP associative array. If your methods expect an actual Model instance, the worker will crash. You **must** pass primitive data (like an `$orderId`) and re-fetch your records on the worker.
 
