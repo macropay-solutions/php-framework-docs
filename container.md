@@ -673,6 +673,17 @@ The container's `call` method may also be used to invoke a closure while automat
         // ...
     });
 
+<a name="method-bindings"></a>
+#### Method Bindings
+The `bindMethod` method replaces how one specific method is called by the container (controller actions, queued job `handle` methods and any `call`), for example:
+
+    $this->app->bindMethod([ProcessPodcast::class, 'handle'], [ProcessPodcastMethodBinder::class, 'handle']);
+
+The binder receives the object (the class name for a static method) and the container, and its return value is returned instead of the method's. Route parameters and `call` parameters are not passed to it.
+
+> [!WARNING]  
+> Register method bindings only when you really need them. While none is registered, the container calls array callables directly. As soon as **one** method binding exists, **every** controller action and every `call` with an array callable must build a `Class@method` key and look it up first, not only the bound method.
+
 <a name="container-events"></a>
 ## Container Events
 
