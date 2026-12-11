@@ -131,7 +131,7 @@ To run the request filter globally across all routes **after** a valid route has
 ### Assigning Middleware To Routes
 
 > [!WARNING]  
-> **Route Closures are Forbidden:** The routing architecture strictly forbids closures and will throw a `RuntimeException`. All routes must point explicitly to a controller class method via string syntax or a structured array mailable layout.
+> **Route Closures are Forbidden:** The routing architecture strictly forbids closures and will throw a `RuntimeException`. All routes must point explicitly to a controller class method, as a `'Controller@method'` string or `[Controller::class, 'method']`.
 
 If you would like to assign a specific middleware to individual routes, you may first register a short-hand alias key by passing an array to the `$app->routeMiddleware()` method within your `bootstrap/app.php` file:
 
