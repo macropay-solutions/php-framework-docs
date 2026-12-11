@@ -556,6 +556,9 @@ If you would like to take total control over how the container injects dependenc
     }
 
 > [!WARNING]  
+> A single method binding slows down every container call with an array callable, including all controller actions, not only the bound job: see [Method Bindings](/container#method-bindings).
+
+> [!WARNING]  
 > Binary data, such as raw image contents, should be passed through the `base64_encode` function before being passed to a queued job. Otherwise, the job may not properly serialize to JSON when being placed on the queue.
 
 <a name="unique-jobs"></a>
