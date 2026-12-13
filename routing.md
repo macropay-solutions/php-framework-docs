@@ -272,11 +272,13 @@ You may also use the `prefix` parameter to specify common parameters for your gr
 
 > **CRITICAL ARCHITECTURAL WARNING**
 >
-> Because PHP-Framework's high-performance router utilizes native `strtok()` loops to parse URI nodes with zero memory allocations, **this framework is strictly designed for a stateless, isolated PHP-FPM execution architecture.**
+> **This framework is strictly designed for a stateless, isolated PHP-FPM execution architecture**, where nothing survives the end of a request.
 >
 > Do **NOT** run PHP-Framework with long-running, multithreaded, or coroutine-based application servers (such as **Swoole, OpenSwoole, or RoadRunner**).
 >
-> Because `strtok()` relies on a single global internal pointer within the PHP thread state, concurrent asynchronous requests sharing the same process worker will overwrite each other's routing tokens mid-flight. This will result in critical security vulnerabilities, including routing desynchronization, cross-user data leaks, and authentication middleware bypasses.
+> For speed, PHP-Framework keeps state in static properties and in the container for the whole request: the cached files loaded into memory, the resolved singletons, the current request and the authenticated user bound in the container, and others. A server that keeps the process alive between requests would carry that state into the next request, resulting in critical security vulnerabilities, including cross-user data leaks and authentication bypasses.
+>
+> The router's `strtok()` loop adds to it: coroutines of the same worker share its single internal pointer, so a coroutine switched out mid-walk (for example by a preemptive scheduler) lets another request overwrite it.
 
 <a name="cross-origin-resource-sharing-cors"></a>
 ## Cross-Origin Resource Sharing (CORS)
