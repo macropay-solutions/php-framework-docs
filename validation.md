@@ -280,6 +280,20 @@ To answer validation failures with `400 Bad Request` instead of `422`, pass `400
 <a name="form-request-validation"></a>
 ## Form Request Validation
 
+> [!WARNING]  
+> Form requests are slower than [validating in the controller](#quick-writing-the-validation-logic) or with a [manually created validator](#manually-creating-validators), for the same rules. A form request cannot validate in its constructor: it is built empty, and only after that it receives the data and the container. So each form request also costs:
+> 
+> - building one more request object and copying into it all the data of the current request (query, input, attributes, cookies, files, server and headers);
+> - calling `authorize` and `rules` through the service container;
+> - the [opt-in override](#form-request-autowiring) that fills and validates it, with two `instanceof` checks on **every** container resolution.
+> 
+> It also hides behaviour in the class the action type-hints:
+> 
+> - [`authorize`](#authorizing-form-requests) checks permissions **inside** the validation, after the controller was resolved and the data copied. Put permissions on the route as a [middleware](/middleware) instead: it rejects earlier, it is visible in the route definition and it is reusable. Leave `authorize` out (no container call is made then) and keep it only for checks that depend on the submitted data.
+> - [`prepareForValidation`](#preparing-input-for-validation) changes only the form request's **copy** of the data, not the current request. What was validated and what the middlewares and the rest of the application read from the current request are then different. Normalize the input explicitly on the current request instead.
+> 
+> Prefer validating the current request directly on hot paths. See `php-crufd-wizard` as an example: [api-resources](/api-resources).
+
 <a name="creating-form-requests"></a>
 ### Creating Form Requests
 
