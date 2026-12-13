@@ -690,13 +690,33 @@ The binder receives the object (the class name for a static method) and the cont
 The service container fires events at various stages of an object's resolution lifecycle. You may hook into these stages using the `beforeResolving`, `resolving`, and `afterResolving` methods.
 
 > [!WARNING]  
-> Use resolution callbacks sparingly. The container engine must compute dynamic cache keys, perform key intersections (`\array_intersect_key`), and flatten callback matrices via `\array_merge` on **every single resolution**. As the number of registered callbacks increases, container execution speed degrades significantly.
+> Register callbacks on a **binding name**, never on a class or interface, unless you really need it.
+> 
+> - **Binding name** (a non-class id after alias resolution, like `'events'`, `'auth'`, `'queue'` or `'template.compiler'`): the callback is found by key. Resolving any other id costs nothing extra.
+> - **Class or interface** (any namespaced name, or an existing global class or interface): the callback must also match subclasses and implementations. As soon as **one** such callback is registered for a stage, **every** resolution of **any** string id must loop over all of that stage's typed callbacks (`instanceof`, or `\is_subclass_of` for `beforeResolving`), not only the resolution of that type. `autowiring:cache` remembers the matches it saw in `bootstrap/cache/resolving-events.php`; every id it did not see still loops at runtime. Each typed callback you add makes every `make` slower.
 > 
 > > `beforeResolving`, `resolving` and `afterResolving` events will be fired only on the first resolve for a singleton and never for a prepopulated instance (when no parameters are given).
 
+To configure a service when it is created, register the callback on its binding name from a deferred service provider, like the template's `App\Providers\AuthServiceProvider` does with `'auth'`.
+
+To give every instance of a class or interface a behaviour, do not register a callback on the type. Uncomment the `fireResolvingCallbacks` override in your `\App\Application` (or add one with the same body) and check the instance directly. It costs one `instanceof` per resolution, with no loop:
+
+    protected function fireResolvingCallbacks($abstract, $object)
+    {
+        // ... the template's body: global and typed resolving callbacks
+
+        if ($object instanceof \App\Contracts\NeedsTransistor) {
+            $object->setTransistor($this->make(\App\Services\Transistor::class));
+        }
+
+        // ... the template's body: after resolving callbacks
+    }
+
+This is how [Form Request Autowiring](validation#form-request-autowiring) works.
+
 #### Before Resolving
 
-The `beforeResolving` method fires right before the container begins looking up or instantiating a target class. It receives the abstract name and any parameters passed to the build sequence:
+The `beforeResolving` method fires right before the container begins looking up or instantiating a target class. It receives the abstract name and any parameters passed to the build sequence. The examples below use a class name only to show the signatures; prefer a binding name (see the warning above):
 
     use App\Services\Transistor;
 
