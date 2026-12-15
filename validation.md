@@ -163,10 +163,15 @@ Sometimes you may wish to stop running validation rules on an attribute after th
 In this example, if the `unique` rule on the `title` attribute fails, the `max` rule will not be checked. Rules will be validated in the order they are assigned.
 
 > [!NOTE]
-> Automatic Termination for Primitive Rules
+> Automatic Termination After Certain Rules
 
-> In PHP-Kernel, certain primitive type rules act as implicit "bail" rules. If any of the following rules fail for an attribute, validation for that attribute will stop immediately to prevent unnecessary processing or potential type errors in subsequent rules:
-> `uploaded`, `Numeric`, `Array`, `Boolean`, `String`, `Integer`, and `Decimal`.
+> In PHP-Kernel, certain rules act as implicit "bail" rules. If any of the following rules fail for an attribute, validation for that attribute will stop immediately to prevent unnecessary processing or potential type errors in subsequent rules:
+> - type: `uploaded`, `numeric`, `array`, `boolean`, `string`, `integer`, `decimal`, `file`, `image` and the `File`, `ImageFile` and `Enum` rule objects;
+> - file type: `mimes`, `mimetypes` and `extensions` (a file of another type is never read by `dimensions`);
+> - format: `uuid`, `ulid`, `date`, `date_format` and `json` (later rules would only parse a malformed value again);
+> - size: `max` (a value that is too big never reaches expensive rules such as `regex`, `email:dns`, `active_url` or `dimensions`). `size` and `between` do not stop the validation, because they also fail for a value that is too small.
+>
+> Only the first of these failures is reported for the attribute. Place them before the rules they protect. `exists` and `unique` are skipped anyway once the attribute has failed a previous rule.
 > Additionally, if a rule throws an exception, that rule will act as `Bail` and no other rules will run.
 
 <a name="a-note-on-nested-attributes"></a>
@@ -1361,6 +1366,14 @@ A _ratio_ constraint should be represented as width divided by height. This can 
 
     'avatar' => 'dimensions:ratio=3/2'
 
+> [!NOTE]
+> The dimensions are read with `getimagesize()`, which walks a JPEG segment by segment until the frame header, and a JPEG 2000 (JP2) or IFF image box by box until the one holding the size: a crafted file made of millions of empty segments would keep a worker busy for seconds. A JPEG with more than `UploadedFile::MAX_JPEG_SEGMENTS` (2000) segments before the frame header, or a JP2 or IFF image with 2000 or more boxes before the one holding the size (all recognised by their content, not their name), fails the rule without being read further. Real images have a few dozen, whatever their size.
+>
+> The check is stricter than `getimagesize()`: a JPEG with bytes between its segments, more than 25 fill bytes before a marker or a marker without a length before the frame header also fails the rule. Real encoders do not write these.
+
+> [!TIP]
+> Put `mimes` (or `image`) and `max` before `dimensions`, for example `'file|mimes:jpg,png|max:5000|dimensions:max_width=4000'`: a file of another type or a too big file then stops the validation before its dimensions are read.
+
 Since this rule requires several arguments, you may use the `Rule::dimensions` method to fluently construct the rule:
 
     use MacropaySolutions\Kernel\Validation\Rule;
@@ -2257,6 +2270,9 @@ If you would like to specify the URL protocols that should be considered valid, 
     ulid
 
 The field under validation must be a valid [Universally Unique Lexicographically Sortable Identifier](https://github.com/ulid/spec) (ULID).
+
+> [!WARNING]
+> This rule needs the `symfony/uid` package (`composer require symfony/uid`), which the kernel only suggests. Without it, every value fails the rule.
 
 <a name="rule-uuid"></a>
 #### Rule uuid
