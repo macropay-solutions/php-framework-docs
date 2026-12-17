@@ -158,6 +158,9 @@ Route parameters are always encased within "curly" braces. The parameters will b
 > [!WARNING]  
 > Parameter values are URL-decoded (`rawurldecode`) before they reach the controller: a request to `user/a%20b` passes `a b`, and `docs/{path:.+}` with `docs/a%2Fb` passes `a/b`. Do not decode them again. The `route` helper encodes parameter values; see [URLs for Named Routes](/urls#urls-for-named-routes).
 
+> [!NOTE]
+> Routes without parameters are matched first, by their exact path. Routes with parameters are matched segment by segment, and a fixed segment is preferred to a parameter at the same position, without going back: with `users/me/{tab:\d+}` and `users/{name}/edit`, a request to `users/me/edit` follows `me` and returns 404. Give such routes distinct prefixes, or register the conflicting path explicitly.
+
 <a name="optional-parameters"></a>
 ### Optional Parameters
 
@@ -171,6 +174,10 @@ You may define optional route parameters by enclosing part of the route URI defi
 You may constrain the format of your route parameters by defining a regular expression in your route definition. Standard dynamic regex filters do not impact the high-speed routing tier:
 
     $router->get('user/{name:[A-Za-z]+}', 'UserController@showByName');
+
+Route parameters are URL-decoded after matching. A parameter never contains `/` (an encoded `%2F` in the URL responds with `404`), unless its regular expression explicitly allows it, for example `{path:.*}`:
+
+    $router->get('docs/{path:.*}', ['DocsController', 'show']);
 
 <a name="named-routes"></a>
 ## Named Routes

@@ -604,6 +604,9 @@ For example, you may type-hint a service defined by your application in a contro
         }
     }
 
+> [!NOTE]
+> Default values that contain objects (`new` in initializers, for example `Clock $clock = new SystemClock()`) are not stored in the `autowiring:cache` map. The map marks them and, when the default is used, they are read with reflection, so a new object is created for each call, the same as PHP does. All other default values (scalars, arrays, constants and enums) are read from the map, without reflection.
+
 <a name="array-access"></a>
 ### Array Access
 
@@ -696,6 +699,8 @@ The service container fires events at various stages of an object's resolution l
 > - **Class or interface** (any namespaced name, or an existing global class or interface): the callback must also match subclasses and implementations. As soon as **one** such callback is registered for a stage, **every** resolution of **any** string id must loop over all of that stage's typed callbacks (`instanceof`, or `\is_subclass_of` for `beforeResolving`), not only the resolution of that type. `autowiring:cache` remembers the matches it saw in `bootstrap/cache/resolving-events.php`; every id it did not see still loops at runtime. Each typed callback you add makes every `make` slower.
 > 
 > > `beforeResolving`, `resolving` and `afterResolving` events will be fired only on the first resolve for a singleton and never for a prepopulated instance (when no parameters are given).
+>
+> > Matches are remembered per resolved id. A typed callback registered **after** an id was already resolved in the same process, or added to the code after `autowiring:cache` ran, is not added to the remembered matches of that id and will not fire for it. Register typed callbacks in service providers, before the types are resolved, and run `autowiring:cache` again after adding or removing them.
 
 To configure a service when it is created, register the callback on its binding name from a deferred service provider, like the template's `App\Providers\AuthServiceProvider` does with `'auth'`.
 

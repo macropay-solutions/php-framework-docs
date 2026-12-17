@@ -65,6 +65,16 @@ If you are using the Bcrypt algorithm, the `make` method allows you to manage th
         'rounds' => 12,
     ]);
 
+> [!WARNING]
+> Bcrypt only uses the first 72 bytes of a password: anything after them is ignored, so two passwords that share the first 72 bytes produce matching hashes. Limit new passwords in your validation rules (multibyte characters count as several bytes), or use Argon2id when long passwords must be supported.
+
+To refuse longer passwords when hashing, set the opt-in `limit` option (in bytes) in `config/hashing.php`. `make()` then throws an `InvalidArgumentException` for longer values, while `check()` is unchanged, so existing hashes keep working:
+
+    'bcrypt' => [
+        'rounds' => env('BCRYPT_ROUNDS', 12),
+        'limit' => 72,
+    ],
+
 <a name="adjusting-the-argon2-work-factor"></a>
 #### Adjusting The Argon2 Work Factor
 

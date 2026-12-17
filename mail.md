@@ -767,6 +767,9 @@ If you ever need to restore or republish the default framework mail components, 
 
     composer reinstall macropay-solutions/php-kernel
 
+> [!WARNING]
+> Composer never overwrites published files that already exist. Since version 1.11.23 the `panel` mail template and the notification `email` template are no longer indented (indented lines were rendered by Markdown as code blocks, which broke buttons and paragraphs), the `button` template links only `http`, `https` and `mailto` URLs (any other scheme, such as `javascript:`, becomes `#`), and the notification `email` template escapes the action text once instead of twice. Applications that published the templates before must delete `resources/views/vendor/mail` and `resources/views/vendor/notifications` (after saving any customization) and run `composer reinstall macropay-solutions/php-kernel` to get the fixed copies.
+
 <a name="sending-mail"></a>
 ## Sending Mail
 
