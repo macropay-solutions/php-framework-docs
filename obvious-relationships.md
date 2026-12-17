@@ -109,6 +109,23 @@ Because the `__call` magic method has been disabled on Obvious models (it throws
 > Defining relations as explicit methods on the model class will polute it but, will still work natively. When accessed as a property (`$model->r->relationName`), explicit methods will be auto-promoted into the segregated logic.
 > This promotion happens ONLY ONCE per Model class and is bound to each Model instance when used.
 
+> [!WARNING]
+> **Relation Methods Must Declare Their Return Type**
+>
+> A relation name that is not in `segregatedRelationsDefinitionMap()` is resolved to a public method ONLY if that method declares a return type that is `Relation` or a subclass of it (a union type is accepted when every member is a `Relation`). The method is checked with `\ReflectionMethod` once per class and name, before it is called, and the result is cached for the request.
+> To avoid the reflection, use segregated relations in `segregatedRelationsDefinitionMap` method.
+> Methods without such a return type are never called as relations, so a relation name coming from the client (`with()`, `whereHas()`, `withCount()`, `getAttribute()`, `$model->r->{$name}`) cannot run other public methods like `restore()` or `pruneAll()`:
+>
+>     public function posts(): HasMany // resolves
+>     {
+>         return $this->hasMany(Post::class);
+>     }
+>
+>     public function comments() // does NOT resolve: no return type
+>     {
+>         return $this->hasMany(Comment::class);
+>     }
+
 If all the method relations are used in a request cycle before calling:
 
     $model->segregatedRelationList(); // no reflection involved
@@ -127,7 +144,7 @@ If you want to use reflection on the method itself, the \ReflectionFunction can 
 
 This will also auto-promote the method to this segregated logic. PHP attributes can be used on the method/callback and read this way.
 
-**The reflection usage is OPT IN!** If the developer does not call the above methods, no reflection is involved.
+**The reflection usage is OPT IN** for relations defined in `segregatedRelationsDefinitionMap()`: if the developer does not call the above methods, no reflection is involved for them. Relations defined as methods are checked once per class and name with `\ReflectionMethod` (see the warning above).
 
 <a name="optimizing-relation-execution"></a>
 ### Optimizing Relation Execution

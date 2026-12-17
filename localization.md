@@ -183,6 +183,16 @@ If your placeholder contains all capital letters, or only has its first letter c
     'welcome' => 'Welcome, :NAME', // Welcome, DAYLE
     'goodbye' => 'Goodbye, :Name', // Goodbye, Dayle
 
+<a name="escaping-replacements-in-templates"></a>
+#### Escaping Replacements in Templates
+
+> [!WARNING]
+> Since version 1.11.23, the `@lang` and `@choice` template directives (including the `@lang(...) ... @endlang` block form) escape the replacement values with `e()`. The translation line itself is not escaped, so HTML defined in your language files is still rendered. Integers, floats and `Htmlable` values (for example `HtmlString`) are not escaped. If you pass HTML as a plain string replacement, wrap it in `new HtmlString(...)`:
+>
+>     @lang('messages.welcome', ['name' => new \MacropaySolutions\Kernel\Support\HtmlString('<b>Dayle</b>')])
+>
+> The `__` and `trans_choice` functions do not escape anything. Use them inside `{{ }}`, which escapes the whole result, including HTML from the language file.
+
 <a name="object-replacement-formatting"></a>
 #### Object Replacement Formatting
 

@@ -883,6 +883,13 @@ Modifier  |  Description
 `->always()`  |  Defines the precedence of sequence values over input for an identity column (PostgreSQL).
 `->isGeometry()`  |  Set spatial column type to `geometry` - the default type is `geography` (PostgreSQL).
 
+> [!WARNING]
+> **Pass Plain Values: The Schema Builder Escapes Them**
+>
+> Values given to `default()`, `comment()`, `enum()`, `set()` and `$table->comment()` are escaped by the schema grammar (quotes are doubled, and on MySQL/MariaDB backslashes are escaped too). Pass the raw value: `->default('C:\\temp')`, `->comment("it's")`. A value that is already escaped by hand (`->comment("it\\'s")`) is escaped again and stored with the extra backslash. The same applies when the MySQL server runs with the `NO_BACKSLASH_ESCAPES` SQL mode: escaped backslashes are then stored literally.
+>
+> Character set names (MySQL) and SQL Server collation names may only contain letters, digits and `_`; any other value throws an `InvalidArgumentException`. MySQL collation names are quoted.
+
 <a name="default-expressions"></a>
 #### Default Expressions
 

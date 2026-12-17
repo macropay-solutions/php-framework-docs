@@ -242,6 +242,9 @@ It directly parses `php://input` natively and hydrates the base request object b
 
 You do not need to use the dedicated `$request->json()` method; JSON payloads are treated natively as standard input.
 
+> [!WARNING]
+> A JSON body with more elements than the `max_input_vars` ini setting (default `1000`, the limit PHP already applies to form bodies) is rejected with `400 Bad Request` before it is decoded. Crafted bodies with colliding keys can otherwise take seconds of CPU to decode. Raise `max_input_vars` if your endpoints accept larger JSON payloads, such as bulk arrays.
+
 #### Form Array and JSON Traversal fallback
 
 When working with explicitly verified array data structure inputs or JSON payloads where dot-notation traversal is mandatory, utilize `input` carefully:
