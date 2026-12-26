@@ -1311,6 +1311,7 @@ The field under validation must be numeric and must contain the specified number
     'price' => 'decimal:2,4'
 
 > [!WARNING]
+> Prepend the `string` rule (`string|decimal:0,8`) when allowing more than 4 decimal places or validating JSON payloads with exact trailing zeros (`string|decimal:2`). Unquoted JSON numbers decode to PHP floats, which cast values smaller than `0.0001` into scientific notation (`1.0E-5`), drop trailing zeros, and lose exact base-10 precision.
 > Never concatenate user-controlled input into a rule string. See [rule string injection](#rule-string-injection).
 
 <a name="rule-declined"></a>
