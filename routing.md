@@ -175,7 +175,7 @@ You may constrain the format of your route parameters by defining a regular expr
 
     $router->get('user/{name:[A-Za-z]+}', 'UserController@showByName');
 
-Route parameters are URL-decoded after matching. A parameter never contains `/` (an encoded `%2F` in the URL responds with `404`), unless its regular expression explicitly allows it, for example `{path:.*}`:
+Route parameters are URL-decoded after matching. A parameter never contains `/` or `\` (an encoded `%2F` or `%5C` in the URL responds with `404`; `\` is a path separator on Windows), unless its regular expression explicitly allows it, for example `{path:.*}`:
 
     $router->get('docs/{path:.*}', ['DocsController', 'show']);
 
