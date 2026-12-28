@@ -137,6 +137,16 @@ The `$action` parameter can be a simple controller mapping string, or an array c
 
 The array callable must be `[Controller::class, 'method']`: a two-item list or a `uses` array of another shape (empty class, invalid method name, string keys) throws an `InvalidArgumentException` when the route is added. It is stored as the `Controller@method` string, so route caching works the same for both forms.
 
+<a name="static-actions"></a>
+#### Static Actions
+
+A stateless action may be flagged `static` to call it without instantiating the controller, skipping the constructor and the controller's per-method middleware (route and group middleware still run):
+
+    $router->get('version', ['uses' => 'VersionController@show', 'static' => true]);
+    $router->get('version', ['uses' => [VersionController::class, 'show'], 'static' => true]);
+
+The target method must be a public `static` method (so it cannot use `$this`); a non-static, missing or non-public method throws an `InvalidArgumentException` when the route is added, and so does a method binding on the same `Controller@method`. Autowiring still applies — typed parameters (the `Request`, route parameters) are injected exactly as for an instance action, from the precompiled map once `autowiring:cache` has run. Use it only for hot, stateless endpoints.
+
 <a name="route-parameters"></a>
 ## Route Parameters
 
