@@ -658,6 +658,11 @@ You can pass a standard PHP array callable. If you pass a class name string as t
     // Object instance array callable
     $result = \app()->call([new \App\UserReport, 'generate']);
 
+> [!NOTE]
+> **Static methods are autowire-cached, and invoked without instantiation.** `autowiring:cache` stores the parameter map of the public methods of a discovered class, static or instance alike. A static array callable such as `[\App\Metrics::class, 'snapshot']` (with `snapshot` declared `static`) is injected from that map with no runtime reflection and called statically, while a non-static method is resolved to an instance first (as above).
+>
+> A class that cannot be instantiated (an `abstract` class, or one with a non-public constructor) still contributes its callable `static` methods; its instance methods, abstract static methods and constructor are skipped. Interfaces and traits are not mapped. This is what lets a [`static` route](/routing#static-actions) target a controller that is never built.
+
 #### String Callables
 The container supports multiple string-based callable formats. It can parse `@` delimited strings, `::` static method strings, and automatically detect and execute invokable classes:
 
@@ -686,6 +691,9 @@ The binder receives the object (the class name for a static method) and the cont
 
 > [!WARNING]  
 > Register method bindings only when you really need them. While none is registered, the container calls array callables directly. As soon as **one** method binding exists, **every** controller action and every `call` with an array callable must build a `Class@method` key and look it up first, not only the bound method.
+
+> [!WARNING]
+> A method binding cannot be combined with a [`static` route](/routing#static-actions) for the same `Controller@method`. A `static` route is dispatched without an instance, so the binding would be handed the class name instead of an object — the framework rejects the combination with an `InvalidArgumentException` when the route is registered. If you need a method binding, dispatch the route normally (do not flag it `static`).
 
 <a name="container-events"></a>
 ## Container Events
